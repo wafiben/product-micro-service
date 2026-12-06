@@ -3,6 +3,8 @@ package unit;
 import org.example.productmanagment.Infrastructure.product.InMemoryProductRepository;
 import org.example.productmanagment.application.port.in.command.CreateProductCommand;
 import org.example.productmanagment.application.port.in.query.GetProductQuery;
+import org.example.productmanagment.application.port.out.EventPublisher;
+import org.example.productmanagment.application.port.out.messaging.InMemoryEventPublisher;
 import org.example.productmanagment.application.service.ProductManagementService;
 import org.example.productmanagment.application.service.validators.ProductValidator;
 import org.example.productmanagment.domain.entities.Category;
@@ -26,11 +28,14 @@ public class ProductManagementTest {
 
     private ProductValidator validator;
 
+    private EventPublisher eventPublisher;
+
     @BeforeEach
     void setUp() {
+        eventPublisher = new InMemoryEventPublisher();
         validator = new ProductValidator();
         productRepository = new InMemoryProductRepository();
-        productService = new ProductManagementService(productRepository, validator);
+        productService = new ProductManagementService(productRepository, validator, eventPublisher);
     }
 
     @AfterEach
@@ -161,5 +166,28 @@ public class ProductManagementTest {
                     "ELECTRONICS"
             ));
         }
+    }
+
+    @Test
+    void shouldPublishProductCreatedEvent() {
+        saveCategory();
+
+        productService.createProduct(new CreateProductCommand(
+                "Laptop", "Gaming laptop", "1200", "10", "ELECTRONICS"));
+
+        assertEquals(1, eventPublisher.getPublished().size());
+        var event = eventPublisher.getPublished().get(0);
+        assertEquals("PRODUCT_CREATED", event.eventType());
+        assertEquals("Laptop", event.productName());
+    }
+
+    @Test
+    void shouldNotPublishWhenPriceIsEmpty() {
+        saveCategory();
+
+        assertThrows(EmptyPriceError.class, () -> productService.createProduct(
+                new CreateProductCommand("Laptop", "Gaming laptop", "", "10", "ELECTRONICS")));
+
+        assertTrue(eventPublisher.getPublished().isEmpty());
     }
 }

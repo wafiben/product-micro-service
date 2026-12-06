@@ -6,12 +6,14 @@ import org.example.productmanagment.application.port.in.web.requests.product.Cre
 import org.example.productmanagment.application.port.in.web.response.product.ProductDto;
 import org.example.productmanagment.application.port.out.CategoryRepository;
 import org.example.productmanagment.application.port.out.ProductRepository;
+import org.example.productmanagment.application.port.out.messaging.InMemoryEventPublisher;
 import org.example.productmanagment.domain.entities.Category;
 import org.example.productmanagment.domain.entities.Product;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.client.HttpClientErrorException;
@@ -26,7 +28,11 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
+@Import(TestMessagingConfig.class)
 class ProductManagmentE2ETest extends AbstractIntegrationTest {
+
+    @Autowired
+    private InMemoryEventPublisher eventPublisher;
 
     private RestTemplate restTemplate;
 
@@ -43,6 +49,7 @@ class ProductManagmentE2ETest extends AbstractIntegrationTest {
     void setUp() {
         restTemplate = new RestTemplate();
         url = baseUrl() + Endpoints.PRODUCT;
+        eventPublisher.clear();
     }
 
 
@@ -84,6 +91,9 @@ class ProductManagmentE2ETest extends AbstractIntegrationTest {
         assertEquals(0, new BigDecimal("1200").compareTo(products.get(0).getPrice()));
         assertEquals(10, products.get(0).getStockQuantity());
         assertEquals("ELECTRONICS", products.get(0).getCategory());
+
+        assertEquals(1, eventPublisher.getPublished().size());
+        assertEquals("PRODUCT_CREATED", eventPublisher.getPublished().get(0).eventType());
     }
 
     @Test

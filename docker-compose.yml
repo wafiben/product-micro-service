@@ -21,8 +21,23 @@ services:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/product_db
       SPRING_DATASOURCE_USERNAME: postgres
       SPRING_DATASOURCE_PASSWORD: postgres
+
+      SPRING_RABBITMQ_HOST: rabbitmq
+      SPRING_RABBITMQ_PORT: "5672"
+      SPRING_RABBITMQ_USERNAME: user
+      SPRING_RABBITMQ_PASSWORD: user
+
     depends_on:
       - postgres
+    networks:
+      - default
+      - microservices
 
 volumes:
   postgres_data:
+
+networks:
+  default:
+  microservices:
+    external: true
+    name: microservices-network

@@ -38,6 +38,7 @@ public class ProductController {
                 request.getStockQuantity(),
                 request.getCategoryName()
         );
+        //lunch event here
         this.productManagement.createProduct(command);
     }
 

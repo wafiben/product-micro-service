@@ -4,13 +4,17 @@ import org.example.productmanagment.application.port.in.command.CreateProductCom
 import org.example.productmanagment.application.port.in.command.UpdateProductCommand;
 import org.example.productmanagment.application.port.in.interafces.ProductManagement;
 import org.example.productmanagment.application.port.in.query.GetProductQuery;
+import org.example.productmanagment.application.port.out.EventPublisher;
 import org.example.productmanagment.application.port.out.ProductRepository;
 import org.example.productmanagment.application.service.validators.ProductValidator;
 import org.example.productmanagment.domain.entities.Product;
+import org.example.productmanagment.domain.events.ProductCreatedEvent;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
+import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 public class ProductManagementService implements ProductManagement {
@@ -19,13 +23,18 @@ public class ProductManagementService implements ProductManagement {
 
     private final ProductRepository productRepository;
 
+    private final EventPublisher eventPublisher;
 
     public ProductManagementService(ProductRepository productRepository,
-                                    ProductValidator validator) {
+                                    ProductValidator validator,
+                                    EventPublisher eventPublisher
+    ) {
 
         this.productRepository = productRepository;
 
         this.validator = validator;
+
+        this.eventPublisher = eventPublisher;
     }
 
     public void createProduct(CreateProductCommand command) {
@@ -42,6 +51,16 @@ public class ProductManagementService implements ProductManagement {
                 stock,
                 command.getCategoryName()
         );
+
+        ProductCreatedEvent event = new ProductCreatedEvent(
+                UUID.randomUUID().toString(),     // eventId  -> becomes EventEntity.id
+                "PRODUCT_CREATED",                // eventType -> becomes EventEntity.type
+                Instant.now().toString(),         // createdAt -> becomes EventEntity.createdAt
+                command.getName(),
+                command.getCategoryName()
+        );
+
+        eventPublisher.publish(event);
 
         productRepository.save(product);
     }
