@@ -2,6 +2,7 @@ package unit;
 
 import org.example.productmanagment.Infrastructure.product.InMemoryProductRepository;
 import org.example.productmanagment.application.port.in.command.CreateProductCommand;
+import org.example.productmanagment.application.port.in.query.GetProductQuery;
 import org.example.productmanagment.application.service.ProductManagementService;
 import org.example.productmanagment.application.service.validators.ProductValidator;
 import org.example.productmanagment.domain.entities.Category;
@@ -39,49 +40,21 @@ public class ProductManagementTest {
 
     @Test
     void shouldSaveAndFindProduct() {
-        // Arrange
-        Category category = new Category(
-                1L,
-                "ELECTRONICS",
-                "Tech products",
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        );
-        productRepository.addCategory(category);
+        saveProducts();
 
-        CreateProductCommand command = new CreateProductCommand(
-                "Laptop",
-                "Gaming laptop",
-                "1200",
-                "10",
-                "ELECTRONICS"
-        );
+        var products = productService.getProducts(new GetProductQuery(0, 0));
 
-        // Act
-        productService.createProduct(command);
-
-        var products = productService.getAllProducts();
-
-        // Assert
-        assertEquals(1, products.size());
+        assertEquals(3, products.size());
 
         Product saved = products.get(0);
         assertEquals("Laptop", saved.getName());
-        assertEquals(0, new BigDecimal("1200").compareTo(saved.getPrice()));
+        assertEquals(0, new BigDecimal("100").compareTo(saved.getPrice()));
         assertEquals(10, saved.getStockQuantity());
     }
 
     @Test
     void shouldThrowAnErrorWhenEmptyPrice() {
-        // Arrange
-        Category category = new Category(
-                1L,
-                "ELECTRONICS",
-                "Tech products",
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        );
-        productRepository.addCategory(category);
+        saveCategory();
 
         CreateProductCommand command = new CreateProductCommand(
                 "Laptop",
@@ -91,23 +64,12 @@ public class ProductManagementTest {
                 "ELECTRONICS"
         );
 
-        // Act
-        assertThrows(EmptyPriceError.class, () -> {
-            productService.createProduct(command);
-        });
+        assertThrows(EmptyPriceError.class, () -> productService.createProduct(command));
     }
 
     @Test
     void shouldThrowAnErrorWhenEmptyPriceIsNegative() {
-        // Arrange
-        Category category = new Category(
-                1L,
-                "ELECTRONICS",
-                "Tech products",
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        );
-        productRepository.addCategory(category);
+        saveCategory();
 
         CreateProductCommand command = new CreateProductCommand(
                 "Laptop",
@@ -117,9 +79,87 @@ public class ProductManagementTest {
                 "ELECTRONICS"
         );
 
-        // Act
-        assertThrows(NegativePriceError.class, () -> {
-            productService.createProduct(command);
-        });
+        assertThrows(NegativePriceError.class, () -> productService.createProduct(command));
+    }
+
+    @Test
+    void shouldReturnFirstPage() {
+        saveProducts();
+
+        var products = productService.getProducts(new GetProductQuery(0, 10));
+
+        assertEquals(3, products.size());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenDoesNotMatchPage() {
+        saveProducts();
+
+        var products = productService.getProducts(new GetProductQuery(1, 10));
+
+        assertEquals(0, products.size());
+    }
+
+    @Test
+    void shouldUseDefaultSizeWhenSizeIsZero() {
+        saveProducts();
+
+        var products = productService.getProducts(new GetProductQuery(0, 0));
+
+        assertEquals(3, products.size());
+    }
+
+    @Test
+    void shouldReturnOnlyFirstItemsWhenSizeIsSmaller() {
+        saveProducts();
+
+        var products = productService.getProducts(new GetProductQuery(0, 2));
+
+        assertEquals(2, products.size());
+        assertEquals("Laptop", products.get(0).getName());
+        assertEquals("Phone", products.get(1).getName());
+    }
+
+    @Test
+    void shouldReturnLastPartialPage() {
+        saveProducts();
+
+        var products = productService.getProducts(new GetProductQuery(1, 2));
+
+        assertEquals(1, products.size());
+        assertEquals("Shirt", products.get(0).getName());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenRepositoryIsEmpty() {
+        var products = productService.getProducts(new GetProductQuery(0, 10));
+
+        assertEquals(0, products.size());
+    }
+
+    private void saveCategory() {
+        productRepository.addCategory(new Category(
+                1L,
+                "ELECTRONICS",
+                "Tech products",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+    }
+
+    private void saveProducts() {
+        saveCategory();
+
+        String[] names = {"Laptop", "Phone", "Shirt"};
+
+        for (String name : names) {
+            productService.createProduct(new CreateProductCommand(
+                    name,
+                    "Description",
+                    "100",
+                    "10",
+                    "ELECTRONICS"
+            ));
+        }
     }
 }
