@@ -1,7 +1,6 @@
 package org.example.productmanagment.application.port.out;
 
 import org.example.productmanagment.application.port.in.query.GetCategoryQuery;
-import org.example.productmanagment.domain.entities.Product;
 import org.example.productmanagment.domain.entities.Category;
 
 import java.util.List;

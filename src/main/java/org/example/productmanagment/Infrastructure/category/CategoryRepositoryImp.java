@@ -2,6 +2,8 @@ package org.example.productmanagment.Infrastructure.category;
 
 import org.example.productmanagment.application.port.in.query.GetCategoryQuery;
 import org.example.productmanagment.domain.entities.Category;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Repository;
 import org.example.productmanagment.application.port.out.CategoryRepository;
 
@@ -54,10 +56,24 @@ public class CategoryRepositoryImp implements CategoryRepository {
     }
 
     public List<Category> fetchCategories(GetCategoryQuery query) {
-        return categoryDataManagement.findAll()
+        Specification<CategoryJpaEntity> spec = (root, q, cb) -> cb.conjunction();
+        if (query.getId() != null) {
+            Long id = Long.valueOf(query.getId());
+            spec = spec.and((root, q, cb) -> cb.equal(root.get("id"), id));
+        }
+
+        if (query.getName() != null) {
+            String name = query.getName();
+            spec = spec.and((root, q, cb) -> cb.equal(root.get("name"), name));
+        }
+
+        int page = Math.max(query.getPage(), 0);
+        int size = query.getSize() > 0 ? query.getSize() : 10;
+
+        return categoryDataManagement
+                .findAll(spec, PageRequest.of(page, size))
+                .getContent()
                 .stream()
-                .filter(e -> query.getId() == null || e.getId().toString().equals(query.getId()))
-                .filter(e -> query.getName() == null || e.getName().equals(query.getName()))
                 .map(e -> new Category(
                         e.getId(),
                         e.getName(),

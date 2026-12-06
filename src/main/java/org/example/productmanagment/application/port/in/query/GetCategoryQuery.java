@@ -1,11 +1,15 @@
 package org.example.productmanagment.application.port.in.query;
 
-public class GetCategoryQuery {
+public class GetCategoryQuery extends PaginationQuery {
     private String id;
 
     private String name;
 
-    public GetCategoryQuery(String id, String name) {
+    public GetCategoryQuery(String id,
+                            String name,
+                            int page,
+                            int size) {
+        super(page, size);
         this.id = id;
         this.name = name;
     }

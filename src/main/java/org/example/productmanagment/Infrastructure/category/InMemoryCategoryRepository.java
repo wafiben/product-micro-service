@@ -37,17 +37,20 @@ public class InMemoryCategoryRepository implements CategoryRepository {
     }
 
     public List<Category> fetchCategories(GetCategoryQuery query) {
-        return categories.stream()
+        List<Category> filtered = categories.stream()
                 .filter(e -> query.getId() == null || e.getId().toString().equals(query.getId()))
                 .filter(e -> query.getName() == null || e.getName().equals(query.getName()))
-                .map(e -> new Category(
-                        e.getId(),
-                        e.getName(),
-                        e.getDescription(),
-                        e.getCreatedAt(),
-                        e.getUpdatedAt()
-                ))
                 .toList();
+
+        int size = query.getSize() > 0 ? query.getSize() : 10;
+        int from = Math.max(query.getPage(), 0) * size;
+
+        if (from >= filtered.size()) {
+            return List.of();
+        }
+
+        int to = Math.min(from + size, filtered.size());
+        return filtered.subList(from, to);
     }
 
     @Override
