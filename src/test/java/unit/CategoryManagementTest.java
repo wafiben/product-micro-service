@@ -67,7 +67,7 @@ public class CategoryManagementTest {
         categoryRepository.save(new Category(1L, "ELECTRONICS", "Tech", LocalDateTime.now(), LocalDateTime.now()));
         categoryRepository.save(new Category(2L, "FOOD", "Food products", LocalDateTime.now(), LocalDateTime.now()));
 
-        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, null));
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, null, 0, 10));
 
         assertEquals(2, result.size());
     }
@@ -77,7 +77,7 @@ public class CategoryManagementTest {
         categoryRepository.save(new Category(1L, "ELECTRONICS", "Tech", LocalDateTime.now(), LocalDateTime.now()));
         categoryRepository.save(new Category(2L, "FOOD", "Food products", LocalDateTime.now(), LocalDateTime.now()));
 
-        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, "ELECTRONICS"));
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, "ELECTRONICS", 0, 10));
 
         assertEquals(1, result.size());
         assertEquals("ELECTRONICS", result.get(0).getName());
@@ -88,7 +88,7 @@ public class CategoryManagementTest {
         categoryRepository.save(new Category(1L, "ELECTRONICS", "Tech", LocalDateTime.now(), LocalDateTime.now()));
         categoryRepository.save(new Category(2L, "FOOD", "Food products", LocalDateTime.now(), LocalDateTime.now()));
 
-        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery("1", null));
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery("1", null, 0, 10));
 
         assertEquals(1, result.size());
         assertEquals("ELECTRONICS", result.get(0).getName());
@@ -98,7 +98,44 @@ public class CategoryManagementTest {
     void shouldReturnEmptyWhenNoMatch() {
         categoryRepository.save(new Category(1L, "ELECTRONICS", "Tech", LocalDateTime.now(), LocalDateTime.now()));
 
-        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, "UNKNOWN"));
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, "UNKNOWN", 0, 10));
+
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void shouldReturnFirstPage() {
+        saveCategories();
+
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, null, 0, 10));
+
+        assertEquals(3, result.size());
+    }
+
+    @Test
+    void shouldReturnEmptyWhenDoesNotMatchPage() {
+        saveCategories();
+
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, null, 1, 10));
+
+        assertEquals(0, result.size());
+    }
+
+    @Test
+    void shouldUseDefaultSizeWhenSizeIsZero() {
+        saveCategories();
+
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, null, 0, 0));
+
+        assertEquals(3, result.size());
+    }
+
+
+    @Test
+    void shouldReturnEmptyWhenSizeIsNull() {
+        saveCategories();
+
+        List<Category> result = categoryManagement.getCategories(new GetCategoryQuery(null, "UNKNOWN", 0, 0));
 
         assertEquals(0, result.size());
     }
@@ -113,5 +150,19 @@ public class CategoryManagementTest {
         assertThrows(CategoryNotFoundError.class, () -> {
             categoryManagement.getCategoryById("1");
         });
+    }
+
+    private void saveCategories() {
+        String[] names = {"ELECTRONICS", "NONELECTRONICS", "CLOTHES"};
+
+        for (int i = 0; i < names.length; i++) {
+            categoryRepository.save(new Category(
+                    (long) (i + 1),
+                    names[i],
+                    "d",
+                    LocalDateTime.now(),
+                    LocalDateTime.now()
+            ));
+        }
     }
 }
