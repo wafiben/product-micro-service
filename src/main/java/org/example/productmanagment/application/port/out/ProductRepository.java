@@ -1,5 +1,6 @@
 package org.example.productmanagment.application.port.out;
 
+import org.example.productmanagment.application.port.in.query.GetProductQuery;
 import org.example.productmanagment.domain.entities.Product;
 
 import java.util.List;
@@ -11,7 +12,7 @@ public interface ProductRepository {
 
     Optional<Product> findById(String id);
 
-    List<Product> findAll();
+    List<Product> findProducts(GetProductQuery getProductQuery);
 
     void deleteById(Long id);
 

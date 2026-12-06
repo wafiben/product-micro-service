@@ -61,4 +61,70 @@ public class CategoryManagementE2ETest extends AbstractIntegrationTest {
 
         assertEquals(0, categoryRepository.findAll().size());
     }
+
+    private void createCategories() {
+        String[] names = {"ELECTRONICS", "NONELECTRONICS", "CLOTHES"};
+
+        for (String name : names) {
+            restTemplate.postForEntity(url, new CreateCategoryRequest(name, "d"), String.class);
+        }
+    }
+
+    @Test
+    void shouldReturnFirstPage() {
+        createCategories();
+
+        ResponseEntity<CategoryDto[]> response =
+                restTemplate.getForEntity(url + "?page=0&size=2", CategoryDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(2, response.getBody().length);
+    }
+
+    @Test
+    void shouldReturnLastPartialPage() {
+        createCategories();
+
+        ResponseEntity<CategoryDto[]> response =
+                restTemplate.getForEntity(url + "?page=1&size=2", CategoryDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(1, response.getBody().length);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenPageIsBeyondData() {
+        createCategories();
+
+        ResponseEntity<CategoryDto[]> response =
+                restTemplate.getForEntity(url + "?page=5&size=2", CategoryDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(0, response.getBody().length);
+    }
+
+    @Test
+    void shouldUseDefaultPaginationWhenNoParams() {
+        createCategories();
+
+        ResponseEntity<CategoryDto[]> response =
+                restTemplate.getForEntity(url, CategoryDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(3, response.getBody().length);
+    }
+
+    @Test
+    void shouldApplyPaginationAfterFilter() {
+        createCategories();
+
+        ResponseEntity<CategoryDto[]> response =
+                restTemplate.getForEntity(url + "?name=CLOTHES&page=0&size=1", CategoryDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(1, response.getBody().length);
+        assertEquals("CLOTHES", response.getBody()[0].getName());
+    }
+
+
 }

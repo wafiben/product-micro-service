@@ -7,6 +7,9 @@ import org.example.productmanagment.application.port.in.query.GetCategoryQuery;
 import org.example.productmanagment.application.port.in.web.requests.category.CreateCategoryRequest;
 import org.example.productmanagment.application.port.in.web.response.category.CategoryDto;
 import org.example.productmanagment.domain.entities.Category;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,9 +40,14 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.OK)
     public List<CategoryDto> getAllCategories(
             @RequestParam(required = false) String id,
-            @RequestParam(required = false) String name) {
-
-        GetCategoryQuery getCategoryQuery = new GetCategoryQuery(id, name);
+            @RequestParam(required = false) String name,
+            @PageableDefault(page = 0, size = 10) Pageable pageable) {
+        GetCategoryQuery getCategoryQuery = new GetCategoryQuery(
+                id,
+                name,
+                pageable.getPageNumber(),
+                pageable.getPageSize()
+        );
 
         return this.categoryService.getCategories(getCategoryQuery)
                 .stream()
