@@ -7,7 +7,6 @@ import org.slf4j.LoggerFactory;
 
 @SpringBootApplication
 public class ProductManagmentApplication {
-
     private static final Logger log = LoggerFactory.getLogger(ProductManagmentApplication.class);
 
     public static void main(String[] args) {
