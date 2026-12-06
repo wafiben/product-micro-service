@@ -42,9 +42,6 @@ public class CategoryController {
             @RequestParam(required = false) String id,
             @RequestParam(required = false) String name,
             @PageableDefault(page = 0, size = 10) Pageable pageable) {
-
-        Sort.Order order = pageable.getSort().stream().findFirst().orElse(null);
-
         GetCategoryQuery getCategoryQuery = new GetCategoryQuery(
                 id,
                 name,

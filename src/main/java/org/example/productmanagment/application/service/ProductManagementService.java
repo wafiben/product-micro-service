@@ -3,6 +3,7 @@ package org.example.productmanagment.application.service;
 import org.example.productmanagment.application.port.in.command.CreateProductCommand;
 import org.example.productmanagment.application.port.in.command.UpdateProductCommand;
 import org.example.productmanagment.application.port.in.interafces.ProductManagement;
+import org.example.productmanagment.application.port.in.query.GetProductQuery;
 import org.example.productmanagment.application.port.out.ProductRepository;
 import org.example.productmanagment.application.service.validators.ProductValidator;
 import org.example.productmanagment.domain.entities.Product;
@@ -62,7 +63,8 @@ public class ProductManagementService implements ProductManagement {
         return null;
     }
 
-    public List<Product> getAllProducts() {
-        return productRepository.findAll();
+    @Override
+    public List<Product> getProducts(GetProductQuery getProductQuery) {
+        return productRepository.findProducts(getProductQuery);
     }
 }

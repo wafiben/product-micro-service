@@ -1,6 +1,7 @@
 package org.example.productmanagment.Infrastructure.product;
 
 import org.example.productmanagment.application.port.in.command.CreateProductCommand;
+import org.example.productmanagment.application.port.in.query.GetProductQuery;
 import org.example.productmanagment.application.port.out.ProductRepository;
 import org.example.productmanagment.domain.entities.Category;
 import org.example.productmanagment.domain.entities.Product;
@@ -26,8 +27,20 @@ public class InMemoryProductRepository implements ProductRepository {
         return Optional.empty();
     }
 
-    public List<Product> findAll() {
-        return new ArrayList<>(products);
+    @Override
+    public List<Product> findProducts(GetProductQuery getProductQuery) {
+        List<Product> filtered = products.stream()
+                .toList();
+
+        int size = getProductQuery.getSize() > 0 ? getProductQuery.getSize() : 10;
+        int from = Math.max(getProductQuery.getPage(), 0) * size;
+
+        if (from >= filtered.size()) {
+            return List.of();
+        }
+
+        int to = Math.min(from + size, filtered.size());
+        return filtered.subList(from, to);
     }
 
     @Override
@@ -37,6 +50,7 @@ public class InMemoryProductRepository implements ProductRepository {
 
     @Override
     public void deleteAll() {
+
 
     }
 

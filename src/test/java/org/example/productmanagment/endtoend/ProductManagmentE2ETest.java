@@ -1,7 +1,9 @@
 package org.example.productmanagment.endtoend;
 
 import org.example.productmanagment.application.Endpoints;
+import org.example.productmanagment.application.port.in.query.GetProductQuery;
 import org.example.productmanagment.application.port.in.web.requests.product.CreateProductRequest;
+import org.example.productmanagment.application.port.in.web.response.product.ProductDto;
 import org.example.productmanagment.application.port.out.CategoryRepository;
 import org.example.productmanagment.application.port.out.ProductRepository;
 import org.example.productmanagment.domain.entities.Category;
@@ -53,13 +55,7 @@ class ProductManagmentE2ETest extends AbstractIntegrationTest {
     @Test
     void shouldCreateAndGetProducts() {
         // ARRANGE
-        categoryRepository.save(new Category(
-                null,
-                "ELECTRONICS",
-                "Tech products",
-                LocalDateTime.now(),
-                LocalDateTime.now()
-        ));
+        saveCategory();
 
         CreateProductRequest request = new CreateProductRequest(
                 "Laptop",
@@ -77,8 +73,10 @@ class ProductManagmentE2ETest extends AbstractIntegrationTest {
         // ASSERT POST
         assertEquals(201, response.getStatusCode().value());
 
+        GetProductQuery getProductQuery = new GetProductQuery(0, 0);
+
         // ASSERT DATABASE
-        List<Product> products = productRepository.findAll();
+        List<Product> products = productRepository.findProducts(getProductQuery);
 
         assertEquals(1, products.size());
         assertEquals("Laptop", products.get(0).getName());
@@ -126,5 +124,82 @@ class ProductManagmentE2ETest extends AbstractIntegrationTest {
         assertEquals(HttpStatus.BAD_REQUEST, exception.getStatusCode());
         assertTrue(exception.getResponseBodyAsString().contains("PRICE_NEGATIVE")
         );
+    }
+
+    @Test
+    void shouldReturnFirstPage() {
+        createProducts();
+
+        ResponseEntity<ProductDto[]> response =
+                restTemplate.getForEntity(url + "?page=0&size=2", ProductDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(2, response.getBody().length);
+    }
+
+    @Test
+    void shouldReturnLastPartialPage() {
+        createProducts();
+
+        ResponseEntity<ProductDto[]> response =
+                restTemplate.getForEntity(url + "?page=1&size=2", ProductDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(1, response.getBody().length);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenPageIsBeyondData() {
+        createProducts();
+
+        ResponseEntity<ProductDto[]> response =
+                restTemplate.getForEntity(url + "?page=5&size=2", ProductDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(0, response.getBody().length);
+    }
+
+    @Test
+    void shouldUseDefaultPaginationWhenNoParams() {
+        createProducts();
+
+        ResponseEntity<ProductDto[]> response =
+                restTemplate.getForEntity(url, ProductDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(3, response.getBody().length);
+    }
+
+    @Test
+    void shouldReturnEmptyWhenNoProducts() {
+        ResponseEntity<ProductDto[]> response =
+                restTemplate.getForEntity(url + "?page=0&size=10", ProductDto[].class);
+
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(0, response.getBody().length);
+    }
+
+    private void saveCategory() {
+        categoryRepository.save(new Category(
+                null,
+                "ELECTRONICS",
+                "Tech products",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        ));
+    }
+
+    private void createProducts() {
+        saveCategory();
+
+        String[] names = {"Laptop", "Phone", "Shirt"};
+
+        for (String name : names) {
+            restTemplate.postForEntity(
+                    url,
+                    new CreateProductRequest(name, "Description", "100", "10", "ELECTRONICS"),
+                    String.class
+            );
+        }
     }
 }
