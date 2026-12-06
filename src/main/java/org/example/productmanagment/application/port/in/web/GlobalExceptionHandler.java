@@ -1,6 +1,5 @@
 package org.example.productmanagment.application.port.in.web;
 
-
 import org.example.productmanagment.domain.errors.BaseError;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
