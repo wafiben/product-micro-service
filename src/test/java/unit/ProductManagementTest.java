@@ -6,6 +6,8 @@ import org.example.productmanagment.application.service.ProductManagementService
 import org.example.productmanagment.application.service.validators.ProductValidator;
 import org.example.productmanagment.domain.entities.Category;
 import org.example.productmanagment.domain.entities.Product;
+import org.example.productmanagment.domain.errors.EmptyPriceError;
+import org.example.productmanagment.domain.errors.NegativePriceError;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -67,5 +69,57 @@ public class ProductManagementTest {
         assertEquals("Laptop", saved.getName());
         assertEquals(0, new BigDecimal("1200").compareTo(saved.getPrice()));
         assertEquals(10, saved.getStockQuantity());
+    }
+
+    @Test
+    void shouldThrowAnErrorWhenEmptyPrice() {
+        // Arrange
+        Category category = new Category(
+                1L,
+                "ELECTRONICS",
+                "Tech products",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+        productRepository.addCategory(category);
+
+        CreateProductCommand command = new CreateProductCommand(
+                "Laptop",
+                "Gaming laptop",
+                "",
+                "10",
+                "ELECTRONICS"
+        );
+
+        // Act
+        assertThrows(EmptyPriceError.class, () -> {
+            productService.createProduct(command);
+        });
+    }
+
+    @Test
+    void shouldThrowAnErrorWhenEmptyPriceIsNegative() {
+        // Arrange
+        Category category = new Category(
+                1L,
+                "ELECTRONICS",
+                "Tech products",
+                LocalDateTime.now(),
+                LocalDateTime.now()
+        );
+        productRepository.addCategory(category);
+
+        CreateProductCommand command = new CreateProductCommand(
+                "Laptop",
+                "Gaming laptop",
+                "-1200",
+                "10",
+                "ELECTRONICS"
+        );
+
+        // Act
+        assertThrows(NegativePriceError.class, () -> {
+            productService.createProduct(command);
+        });
     }
 }
