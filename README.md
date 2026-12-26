@@ -79,4 +79,5 @@ Example:
 docker run --rm postgres:15
 ```
 
+
 This is useful for temporary containers that do not need to be retained after execution.
