@@ -21,7 +21,8 @@ Expected Docker images and services:
 - `postgres` – PostgreSQL database image.
 - `product_db` – Product database container.
 
-> Note: An image is a template used to create containers. `postgres` is typically the image name, while `product_db` is the container or service name.
+> Note: An image is a template used to create containers. `postgres` is typically the image name, while `product_db` is
+> the container or service name.
 
 ## 3. Stop and Remove Containers
 
@@ -51,7 +52,8 @@ To allow containers belonging to different Docker Compose projects to communicat
 docker network create microservices-network
 ```
 
-Attach the relevant services (such as Product Service and RabbitMQ) to this network in their respective Compose configurations.
+Attach the relevant services (such as Product Service and RabbitMQ) to this network in their respective Compose
+configurations.
 
 This allows services to communicate using their container names or network aliases.
 
@@ -66,7 +68,7 @@ docker logs product-managment
 Follow logs in real time:
 
 ```bash
-docker logs -f product-managment
+docker logs -f product-management
 ```
 
 ## 7. Automatically Remove Containers
@@ -78,6 +80,5 @@ Example:
 ```bash
 docker run --rm postgres:15
 ```
-
 
 This is useful for temporary containers that do not need to be retained after execution.

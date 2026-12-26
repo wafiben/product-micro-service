@@ -1,10 +1,14 @@
 package org.example.productmanagment.endtoend;
 
+import org.example.productmanagment.ProductManagmentApplication;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 import org.springframework.test.context.ActiveProfiles;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT)
+@SpringBootTest(
+        classes = ProductManagmentApplication.class,
+        webEnvironment = SpringBootTest.WebEnvironment.DEFINED_PORT
+)
 @ActiveProfiles("test")
 public abstract class AbstractIntegrationTest {
 
